@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeReview — Lab Submission Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ─────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --white:    #ffffff;
+  --off:      #f7f7f5;
+  --bg:       #f2f1ee;
+  --line:     #e2e1de;
+  --line2:    #d0cfc9;
+  --text:     #1a1916;
+  --muted:    #6b6a66;
+  --faint:    #9b9a96;
+  --blue:     #1e40af;
+  --blue-lt:  #dbeafe;
+  --blue-md:  #93c5fd;
+  --green:    #166534;
+  --green-lt: #dcfce7;
+  --red:      #991b1b;
+  --red-lt:   #fee2e2;
+  --amber:    #92400e;
+  --amber-lt: #fef3c7;
+  --ink:      #0f0e0c;
+  --r:        6px;
+  --r2:       10px;
+  --shadow:   0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow2:  0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Typography ──────────────────────────────────── */
+.display { font-family: 'Playfair Display', serif; }
+.mono    { font-family: 'DM Mono', monospace; }
+
+/* ── LOGIN ───────────────────────────────────────── */
+#loginScreen {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.login-left {
+  background: var(--ink);
+  padding: 60px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-left::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 320px; height: 320px;
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 50%;
+}
+.login-left::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: -60px;
+  width: 240px; height: 240px;
+  border: 1px solid rgba(255,255,255,.04);
+  border-radius: 50%;
+}
+
+.ll-top {}
+.ll-brand {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 60px;
+}
+.ll-brand-icon {
+  width: 36px; height: 36px;
+  background: white; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.ll-brand-name {
+  font-size: 15px; font-weight: 600; color: white; letter-spacing: .3px;
+}
+
+.ll-headline {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  color: white;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+.ll-headline span { color: rgba(255,255,255,.4); }
+
+.ll-desc {
+  font-size: 14px; color: rgba(255,255,255,.45);
+  line-height: 1.7; max-width: 320px;
+}
+
+.ll-bottom {}
+.ll-stats {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--r2);
+  overflow: hidden;
+}
+.ll-stat {
+  background: var(--ink);
+  padding: 18px 16px;
+}
+.ll-stat-num { font-size: 22px; font-weight: 600; color: white; line-height: 1; margin-bottom: 4px; }
+.ll-stat-label { font-size: 11px; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .8px; }
+
+/* Login Right */
+.login-right {
+  background: var(--white);
+  padding: 60px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.lr-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.lr-sub   { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+
+.role-tabs {
+  display: flex; gap: 4px;
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  padding: 4px;
+  margin-bottom: 28px;
+}
+.role-tab {
+  flex: 1; padding: 9px 8px;
+  border-radius: 7px; border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500;
+  color: var(--muted); cursor: pointer;
+  transition: all .18s;
+}
+.role-tab.active {
+  background: white;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block; font-size: 12px; font-weight: 500;
+  color: var(--muted); margin-bottom: 6px;
+  text-transform: uppercase; letter-spacing: .6px;
+}
+.form-input, .form-select {
+  width: 100%;
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px 13px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; color: var(--text);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  appearance: none;
+}
+.form-input:focus, .form-select:focus {
+  border-color: var(--blue-md);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(30,64,175,.07);
+}
+.form-select option { background: white; }
+.pw-wrap { position: relative; }
+.pw-toggle {
+  position: absolute; right: 11px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none;
+  color: var(--faint); cursor: pointer; font-size: 14px;
+}
+
+.btn-login {
+  width: 100%; padding: 11px;
+  background: var(--ink);
+  color: white; border: none;
+  border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: opacity .15s;
+  margin-top: 4px; letter-spacing: .2px;
+}
+.btn-login:hover { opacity: .85; }
+.btn-login.teacher { background: var(--blue); }
+.btn-login.admin   { background: #7c3aed; }
+
+.hint-box {
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  font-size: 12px; color: var(--muted);
+  line-height: 1.9;
+}
+.hint-box strong { color: var(--text); }
+code {
+  background: var(--line);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--blue);
+}
+
+/* ── APP ─────────────────────────────────────────── */
+#appShell { display: none; min-height: 100vh; background: var(--bg); }
+
+/* Topbar */
+.topbar {
+  height: 54px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: sticky; top: 0; z-index: 100;
+}
+.tb-left  { display: flex; align-items: center; gap: 14px; }
+.tb-brand { font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+.tb-brand em { font-style: normal; color: var(--blue); }
+
+.tb-badge {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 99px;
+  letter-spacing: .3px;
+}
+.tb-badge.student { background: var(--blue-lt); color: var(--blue); }
+.tb-badge.teacher { background: #e0f2fe; color: #0369a1; }
+.tb-badge.admin   { background: #ede9fe; color: #7c3aed; }
+
+.tb-right { display: flex; align-items: center; gap: 8px; }
+.tb-user  {
+  font-size: 13px; font-weight: 500;
+  padding: 5px 12px;
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.btn-refresh, .btn-logout {
+  background: none; border: 1px solid var(--line);
+  border-radius: 6px; padding: 5px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 500;
+  color: var(--muted); cursor: pointer;
+  transition: all .15s;
+}
+.btn-refresh:hover { border-color: var(--blue-md); color: var(--blue); }
+.btn-logout:hover  { border-color: #fca5a5; color: var(--red); }
+
+/* ── MAIN WRAP ───────────────────────────────────── */
+.main-wrap { max-width: 1060px; margin: 0 auto; padding: 32px 28px; }
+.pg-title  { font-size: 22px; font-weight: 600; margin-bottom: 3px; }
+.pg-sub    { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+
+/* ── CLASS SELECTOR ──────────────────────────────── */
+#classSelector {
+  display: none;
+  align-items: center; justify-content: center;
+  min-height: calc(100vh - 54px);
+  padding: 40px 28px;
+}
+.cs-wrap { width: 100%; max-width: 780px; }
+.class-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin-top: 24px;
+}
+.class-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  padding: 24px 20px;
+  cursor: pointer;
+  transition: all .18s;
+  position: relative;
+}
+.class-card:hover {
+  border-color: var(--blue-md);
+  box-shadow: var(--shadow2);
+  transform: translateY(-2px);
+}
+.cc-year {
+  font-size: 11px; font-weight: 600;
+  color: var(--blue);
+  text-transform: uppercase; letter-spacing: .8px;
+  margin-bottom: 6px;
+}
+.cc-name  { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+.cc-divider { height: 1px; background: var(--line); margin-bottom: 10px; }
+.cc-total { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.cc-pending {
+  font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+
+/* ── STATS ROW ───────────────────────────────────── */
+.stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 12px; margin-bottom: 24px;
+}
+.stat-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  padding: 16px 18px;
+}
+.stat-num   { font-size: 28px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+/* ── FILTERS ──────────────────────────────────────── */
+.filters {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 16px; align-items: center;
+}
+.filter-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px; background: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 500;
+  color: var(--muted); cursor: pointer;
+  transition: all .15s;
+}
+.filter-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.search-input {
+  flex: 1; min-width: 200px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 13px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; color: var(--text);
+  outline: none; transition: border-color .15s;
+}
+.search-input:focus { border-color: var(--blue-md); }
+
+/* ── SUBMISSION CARD ─────────────────────────────── */
+.submission-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 40px 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.submission-card:hover { border-color: var(--line2); box-shadow: var(--shadow); }
+
+.sub-avatar {
+  width: 40px; height: 40px;
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+  color: var(--muted); flex-shrink: 0;
+}
+.sub-name  { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.sub-meta  { font-size: 12px; color: var(--muted); }
+.sub-tags  { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
+.tag {
+  font-size: 11px; font-weight: 500;
+  padding: 2px 7px;
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+
+/* Status badges */
+.badge {
+  font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 5px;
+  letter-spacing: .3px; white-space: nowrap;
+}
+.badge-pending    { background: var(--amber-lt); color: var(--amber); }
+.badge-complete   { background: var(--green-lt); color: var(--green); }
+.badge-incomplete { background: var(--red-lt);   color: var(--red); }
+
+.btn-review {
+  background: var(--ink); color: white;
+  border: none; border-radius: 6px;
+  padding: 7px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: opacity .15s; white-space: nowrap;
+}
+.btn-review:hover { opacity: .8; }
+.btn-view {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px; padding: 7px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 500;
+  color: var(--muted); cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+.btn-view:hover { border-color: var(--blue-md); color: var(--blue); }
+
+/* ── UPLOAD SECTION ──────────────────────────────── */
+.section-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.section-header {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px;
+}
+.step-num {
+  width: 22px; height: 22px;
+  background: var(--ink);
+  color: white; border-radius: 50%;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.section-title { font-size: 14px; font-weight: 600; }
+.section-body  { padding: 20px 22px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.drop-zone {
+  border: 1.5px dashed var(--line2);
+  border-radius: var(--r);
+  padding: 28px 20px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  transition: all .18s;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--blue-md);
+  background: var(--blue-lt);
+}
+.drop-zone input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer;
+}
+.drop-icon { font-size: 24px; margin-bottom: 8px; }
+.drop-text { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+.drop-sub  { font-size: 12px; color: var(--faint); }
+
+.file-preview {
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px 13px;
+  margin-top: 10px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px;
+}
+.file-name { font-weight: 500; flex: 1; word-break: break-all; }
+.file-size { font-size: 11px; color: var(--faint); white-space: nowrap; font-family: 'DM Mono', monospace; }
+.file-remove {
+  background: none; border: none;
+  color: var(--red); cursor: pointer; font-size: 15px;
+}
+
+.btn-submit {
+  width: 100%; padding: 12px;
+  background: var(--ink); color: white;
+  border: none; border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: opacity .15s;
+  margin-top: 4px;
+}
+.btn-submit:hover { opacity: .85; }
+.btn-submit:disabled { opacity: .4; cursor: not-allowed; }
+
+.progress-wrap {
+  height: 3px; background: var(--line);
+  border-radius: 99px; margin-top: 10px;
+  overflow: hidden; display: none;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 99px;
+  transition: width .3s;
+  width: 0%;
+}
+
+/* My submissions */
+.my-sub-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  padding: 16px 20px;
+  margin-bottom: 8px;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.msc-icon { font-size: 20px; margin-top: 2px; flex-shrink: 0; }
+.msc-body { flex: 1; }
+.msc-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.msc-meta  { font-size: 12px; color: var(--muted); }
+.msc-result {
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 13px;
+  margin-top: 10px; font-size: 13px;
+}
+.sig-img {
+  max-width: 110px; margin-top: 7px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: white; display: block;
+}
+
+/* ── BACK BTN ────────────────────────────────────── */
+.btn-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500;
+  color: var(--muted); cursor: pointer;
+  transition: all .15s; margin-bottom: 20px;
+}
+.btn-back:hover { border-color: var(--line2); color: var(--text); }
+
+/* ── MODAL ───────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,14,12,.6);
+  backdrop-filter: blur(3px);
+  z-index: 1000; display: none;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: white;
+  border-radius: 14px;
+  width: 100%; max-width: 820px;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0,0,0,.18);
+}
+.modal-head {
+  padding: 22px 26px;
+  border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: flex-start;
+  position: sticky; top: 0; background: white; z-index: 2;
+}
+.modal-head h2 { font-size: 17px; font-weight: 700; }
+.modal-head p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.modal-close {
+  background: var(--off); border: 1px solid var(--line);
+  border-radius: 6px; padding: 5px 11px;
+  color: var(--muted); cursor: pointer; font-size: 16px;
+}
+.modal-close:hover { color: var(--red); }
+.modal-body { padding: 22px 26px; }
+
+/* File viewer */
+.file-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.file-tab {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px; background: var(--off);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 500;
+  color: var(--muted); cursor: pointer; transition: all .15s;
+}
+.file-tab.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+
+.code-viewer {
+  background: #1a1916;
+  border-radius: var(--r2);
+  overflow: hidden; margin-bottom: 18px;
+}
+.cv-header {
+  background: #111;
+  padding: 8px 16px;
+  display: flex; align-items: center; gap: 7px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.cv-dot { width: 9px; height: 9px; border-radius: 50%; }
+.cv-filename { margin-left: 6px; font-size: 12px; color: rgba(255,255,255,.4); font-family: 'DM Mono', monospace; }
+.cv-code {
+  padding: 16px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; line-height: 1.75;
+  color: #d4d4c8;
+  max-height: 280px; overflow-y: auto;
+  white-space: pre-wrap; word-break: break-word;
+}
+
+.review-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 9px; }
+.verdict-row  { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.verdict-btn  {
+  padding: 12px; border-radius: 8px;
+  border: 1.5px solid var(--line); background: var(--off);
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  color: var(--muted); cursor: pointer; text-align: center; transition: all .15s;
+}
+.verdict-btn.sel-complete   { border-color: var(--green); color: var(--green); background: var(--green-lt); }
+.verdict-btn.sel-incomplete { border-color: var(--red);   color: var(--red);   background: var(--red-lt); }
+.remark-area {
+  width: 100%; background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: var(--r); padding: 11px 13px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text);
+  outline: none; resize: vertical; min-height: 78px; margin-bottom: 16px;
+  transition: border-color .15s;
+}
+.remark-area:focus { border-color: var(--blue-md); background: white; }
+
+.sig-wrap { background: #f9f9f8; border: 1.5px dashed var(--line2); border-radius: 8px; overflow: hidden; position: relative; margin-bottom: 10px; }
+#sigCanvas { width: 100%; height: 110px; cursor: crosshair; display: block; touch-action: none; }
+.sig-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--faint); font-size: 13px; pointer-events: none; }
+.btn-clear-sig {
+  background: none; border: 1px solid var(--line);
+  border-radius: 6px; padding: 5px 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 12px;
+  color: var(--muted); cursor: pointer; margin-bottom: 14px;
+}
+.btn-clear-sig:hover { color: var(--red); border-color: #fca5a5; }
+.btn-submit-review {
+  width: 100%; padding: 12px;
+  background: var(--green); color: white;
+  border: none; border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: opacity .15s;
+}
+.btn-submit-review:hover { opacity: .88; }
+.btn-submit-review:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── ADMIN PANEL ─────────────────────────────────── */
+#adminPanel { display: none; }
+.admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+
+.admin-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  padding: 22px;
+}
+.admin-card.full { grid-column: 1 / -1; }
+.admin-card.danger-card { border-color: #fca5a5; }
+
+.ac-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.ac-desc  { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+
+.ac-label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: .6px; margin-bottom: 6px;
+}
+.ac-input {
+  width: 100%; background: var(--off);
+  border: 1px solid var(--line); border-radius: var(--r);
+  padding: 9px 12px; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; color: var(--text);
+  outline: none; margin-bottom: 12px;
+  transition: border-color .15s;
+}
+.ac-input:focus { border-color: var(--blue-md); background: white; }
+
+.ac-select {
+  width: 100%; background: var(--off);
+  border: 1px solid var(--line); border-radius: var(--r);
+  padding: 9px 12px; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; color: var(--text);
+  outline: none; margin-bottom: 12px; appearance: none;
+}
+
+.btn-action {
+  width: 100%; padding: 10px;
+  border: none; border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: opacity .15s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-action:hover { opacity: .85; }
+.btn-action:disabled { opacity: .4; cursor: not-allowed; }
+.btn-green  { background: var(--green);  color: white; }
+.btn-amber  { background: #d97706;       color: white; }
+.btn-red    { background: var(--red);    color: white; }
+
+.admin-stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; margin-bottom: 22px;
+}
+.ast {
+  background: white; border: 1px solid var(--line);
+  border-radius: var(--r2); padding: 14px 16px;
+}
+.ast-name { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.ast-row  { display: flex; gap: 10px; font-size: 12px; font-weight: 600; }
+.ast-t { color: var(--blue); }
+.ast-p { color: var(--amber); }
+.ast-c { color: var(--green); }
+.ast-f { color: var(--red); }
+
+.backup-list { margin-top: 12px; }
+.backup-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  background: var(--off); border: 1px solid var(--line);
+  border-radius: 6px; margin-bottom: 6px; font-size: 12px;
+}
+.bi-name { flex: 1; font-family: 'DM Mono', monospace; color: var(--muted); font-size: 11px; }
+.btn-dl {
+  background: var(--ink); color: white;
+  border: none; border-radius: 5px;
+  padding: 4px 10px; font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+}
+
+/* ── CONFIRM MODAL ───────────────────────────────── */
+.confirm-modal { max-width: 420px; }
+.confirm-body  { padding: 28px; }
+.confirm-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.confirm-msg   { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 22px; }
+.confirm-btns  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-cancel {
+  padding: 10px; background: var(--off);
+  border: 1px solid var(--line); border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  color: var(--muted); cursor: pointer;
+}
+.btn-confirm {
+  padding: 10px; border: none; border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer; color: white;
+}
+
+/* ── MISC ────────────────────────────────────────── */
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: white; border-radius: 50%;
+  animation: spin .65s linear infinite;
+  vertical-align: middle; margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  position: fixed; bottom: 22px; right: 22px;
+  background: var(--ink); color: white;
+  border-radius: 8px; padding: 10px 16px;
+  font-size: 13px; font-weight: 500;
+  z-index: 9999;
+  transform: translateY(60px); opacity: 0;
+  transition: all .25s; box-shadow: var(--shadow2);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.error { background: var(--red); }
+.toast.ok    { background: var(--green); }
+
+.empty-state {
+  text-align: center; padding: 56px 20px;
+  color: var(--muted);
+}
+.empty-state .ei { font-size: 36px; margin-bottom: 12px; }
+.empty-state h3  { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+
+.divider { height: 1px; background: var(--line); margin: 20px 0; }
+
+@media (max-width: 768px) {
+  #loginScreen { grid-template-columns: 1fr; }
+  .login-left  { display: none; }
+  .login-right { padding: 40px 28px; }
+  .class-grid, .admin-grid, .admin-stats-grid { grid-template-columns: 1fr 1fr; }
+  .stats-row   { grid-template-columns: 1fr 1fr; }
+  .form-grid   { grid-template-columns: 1fr; }
+  .submission-card { grid-template-columns: auto 1fr; }
+  .submission-card > *:nth-last-child(-n+2) { grid-column: 2; }
+}
+@media (max-width: 480px) {
+  .class-grid, .admin-grid, .admin-stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ════════════════════════════════════════ -->
+<div id="loginScreen">
+
+  <!-- Left panel -->
+  <div class="login-left">
+    <div class="ll-top">
+      <div class="ll-brand">
+        <div class="ll-brand-icon">⌨</div>
+        <div class="ll-brand-name">CodeReview</div>
+      </div>
+      <div class="ll-headline display">
+        Lab Submission<br><span>Made Simple.</span>
+      </div>
+      <p class="ll-desc">
+        A paperless system for college lab assignment submission and review. Students upload, teachers review — all offline, on your LAN.
+      </p>
+    </div>
+    <div class="ll-bottom">
+      <div class="ll-stats">
+        <div class="ll-stat">
+          <div class="ll-stat-num">6</div>
+          <div class="ll-stat-label">Classes</div>
+        </div>
+        <div class="ll-stat">
+          <div class="ll-stat-num">10</div>
+          <div class="ll-stat-label">Teachers</div>
+        </div>
+        <div class="ll-stat">
+          <div class="ll-stat-num">100%</div>
+          <div class="ll-stat-label">Offline</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="login-right">
+    <div style="max-width:360px;width:100%">
+      <p class="lr-title">Sign in</p>
+      <p class="lr-sub">Choose your role to continue</p>
+
+      <div class="role-tabs">
+        <button class="role-tab active" data-role="student" onclick="selectRole('student')">Student</button>
+        <button class="role-tab" data-role="teacher" onclick="selectRole('teacher')">Teacher</button>
+        <button class="role-tab" data-role="admin"   onclick="selectRole('admin')">Admin</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" type="text" id="loginName" placeholder="Your full name" autocomplete="off">
+      </div>
+
+      <!-- Student fields -->
+      <div id="studentFields">
+        <div class="form-group">
+          <label class="form-label">Roll Number</label>
+          <input class="form-input" type="text" id="loginRoll" placeholder="e.g. 2310">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Class</label>
+          <select class="form-select" id="loginClass">
+            <option value="">— Select your class —</option>
+            <option>FYBCS-A</option><option>FYBCS-B</option>
+            <option>SYBCS-A</option><option>SYBCS-B</option>
+            <option>TYBCS-A</option><option>TYBCS-B</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Class Password</label>
+          <div class="pw-wrap">
+            <input class="form-input" type="password" id="studentPw" placeholder="Password for your class">
+            <button class="pw-toggle" onclick="togglePw('studentPw',this)">👁</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher fields -->
+      <div id="teacherFields" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Teacher ID</label>
+          <input class="form-input" type="text" id="teacherId" placeholder="e.g. teacher01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input class="form-input" type="password" id="teacherPw" placeholder="Your password">
+            <button class="pw-toggle" onclick="togglePw('teacherPw',this)">👁</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin fields -->
+      <div id="adminFields" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Admin Username</label>
+          <input class="form-input" type="text" id="adminUser" placeholder="Username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input class="form-input" type="password" id="adminPw" placeholder="Admin password">
+            <button class="pw-toggle" onclick="togglePw('adminPw',this)">👁</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-login" id="loginBtn" onclick="doLogin()">Continue as Student</button>
+
+      <div class="hint-box" id="loginHint">
+        <strong>Class Passwords</strong><br>
+        FYBCS-A: <code>fybcs-a</code> &nbsp; FYBCS-B: <code>fybcs-b</code><br>
+        SYBCS-A: <code>sybcs-a</code> &nbsp; SYBCS-B: <code>sybcs-b</code><br>
+        TYBCS-A: <code>tybcs-a</code> &nbsp; TYBCS-B: <code>tybcs-b</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══════════════════════════════════════════ -->
+<div id="appShell">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-brand">Code<em>Review</em></div>
+      <span class="tb-badge" id="topClassBadge"></span>
+    </div>
+    <div class="tb-right">
+      <button class="btn-refresh" onclick="refreshData()">↻ Refresh</button>
+      <div class="tb-user" id="userPillText"></div>
+      <button class="btn-logout" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- Class selector (teacher) -->
+  <div id="classSelector">
+    <div class="cs-wrap main-wrap">
+      <div class="pg-title">Select a class</div>
+      <div class="pg-sub">Choose which class to review submissions for.</div>
+      <div class="class-grid" id="classGrid"></div>
+    </div>
+  </div>
+
+  <!-- Main dashboard -->
+  <div id="mainDashboard" style="display:none">
+    <div class="main-wrap" id="mainContent"></div>
+  </div>
+
+  <!-- Admin panel -->
+  <div id="adminPanel">
+    <div class="main-wrap">
+      <div class="pg-title">Admin Panel</div>
+      <div class="pg-sub">Data management, backups, and semester reset.</div>
+
+      <div class="admin-stats-grid" id="adminStatsGrid">
+        <div class="ast" style="color:var(--muted)">Loading...</div>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Backup -->
+        <div class="admin-card">
+          <div class="ac-title">💾 Full Backup</div>
+          <div class="ac-desc">Download all submissions, files, and signatures as a ZIP archive.</div>
+          <label class="ac-label">Backup Label</label>
+          <input class="ac-input" type="text" id="backupLabel" placeholder="e.g. Sem1_2025">
+          <button class="btn-action btn-green" onclick="doBackup()">Download Backup</button>
+          <div class="backup-list" id="backupList"></div>
+        </div>
+
+        <!-- Clear class -->
+        <div class="admin-card danger-card">
+          <div class="ac-title">🗑 Clear One Class</div>
+          <div class="ac-desc">Delete all submissions for a single class. An automatic backup is created first.</div>
+          <label class="ac-label">Select Class</label>
+          <select class="ac-select" id="clearClassSelect">
+            <option value="">— Select class —</option>
+            <option>FYBCS-A</option><option>FYBCS-B</option>
+            <option>SYBCS-A</option><option>SYBCS-B</option>
+            <option>TYBCS-A</option><option>TYBCS-B</option>
+          </select>
+          <button class="btn-action btn-amber" onclick="confirmClearClass()">Clear Selected Class</button>
+        </div>
+
+        <!-- Clear all -->
+        <div class="admin-card danger-card full">
+          <div class="ac-title">⚠️ Semester Reset — Clear All Data</div>
+          <div class="ac-desc">Permanently delete all submissions across all classes. Use this at the end of a semester. An automatic backup is created before deletion.</div>
+          <button class="btn-action btn-red" onclick="confirmClearAll()">Clear All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ REVIEW MODAL ══════════════════════════════════ -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2 id="modalTitle"></h2><p id="modalMeta"></p></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="modalLoading" style="text-align:center;padding:40px;color:var(--muted)">
+        <div class="spinner" style="border-color:rgba(0,0,0,.1);border-top-color:var(--ink);width:22px;height:22px;display:inline-block"></div>
+        <p style="margin-top:10px;font-size:13px">Loading submission...</p>
+      </div>
+      <div id="modalContent" style="display:none">
+        <div class="file-tabs" id="fileTabs"></div>
+
+        <div class="code-viewer" id="codeViewer" style="display:none">
+          <div class="cv-header">
+            <span class="cv-dot" style="background:#ff5f57"></span>
+            <span class="cv-dot" style="background:#ffbd2e"></span>
+            <span class="cv-dot" style="background:#28c840"></span>
+            <span class="cv-filename" id="codeFilename"></span>
+          </div>
+          <div class="cv-code" id="codeContent"></div>
+        </div>
+
+        <div class="code-viewer" id="outputViewer" style="display:none">
+          <div class="cv-header">
+            <span style="color:rgba(255,255,255,.3);font-size:12px">Output</span>
+            <span class="cv-filename" id="outputFilename"></span>
+          </div>
+          <div class="cv-code" id="outputContent"></div>
+        </div>
+
+        <div id="imgOutputViewer" style="display:none;margin-bottom:18px;text-align:center">
+          <img id="imgOutput" style="max-width:100%;max-height:300px;border-radius:8px;border:1px solid var(--line)">
+        </div>
+
+        <!-- Teacher review -->
+        <div id="teacherReviewSection">
+          <div class="review-label">Verdict</div>
+          <div class="verdict-row">
+            <button class="verdict-btn" id="btnComplete"   onclick="selectVerdict('Complete')">✓ Complete</button>
+            <button class="verdict-btn" id="btnIncomplete" onclick="selectVerdict('Incomplete')">✗ Incomplete</button>
+          </div>
+          <div class="review-label">Remarks</div>
+          <textarea class="remark-area" id="remarkInput" placeholder="Feedback for the student..."></textarea>
+          <div class="review-label">Signature</div>
+          <div class="sig-wrap">
+            <canvas id="sigCanvas"></canvas>
+            <div class="sig-placeholder" id="sigPlaceholder">Sign here with mouse or touch</div>
+          </div>
+          <button class="btn-clear-sig" onclick="clearSig()">Clear signature</button>
+          <button class="btn-submit-review" id="submitReviewBtn" onclick="submitReview()">Submit Review</button>
+        </div>
+
+        <!-- View only -->
+        <div id="viewOnlySection" style="display:none">
+          <div class="review-label">Review Result</div>
+          <div id="viewOnlyContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRM MODAL ════════════════════════════════ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal confirm-modal">
+    <div class="confirm-body">
+      <div class="confirm-title" id="confirmTitle"></div>
+      <div class="confirm-msg"   id="confirmMsg"></div>
+      <div class="confirm-btns">
+        <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+        <button class="btn-confirm" id="confirmOkBtn" onclick="confirmOkFn && confirmOkFn()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════════════════════
+const CLASS_PASSWORDS = {
+  'FYBCS-A':'fybcs-a','FYBCS-B':'fybcs-b',
+  'SYBCS-A':'sybcs-a','SYBCS-B':'sybcs-b',
+  'TYBCS-A':'tybcs-a','TYBCS-B':'tybcs-b'
+};
+const TEACHER_ACCOUNTS = {
+  'teacher01':'modern01',
+  'teacher02':'modern02',
+  'teacher03':'modern03',
+  'teacher04':'modern04',
+  'teacher05':'modern05',
+  'teacher06':'modern06',
+  'teacher07':'modern07',
+  'teacher08':'modern08',
+  'teacher09':'modern09',
+  'teacher10':'modern10',
+};
+const ALL_CLASSES = Object.keys(CLASS_PASSWORDS);
+const CLASS_YEAR  = {'FYBCS-A':'FY','FYBCS-B':'FY','SYBCS-A':'SY','SYBCS-B':'SY','TYBCS-A':'TY','TYBCS-B':'TY'};
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let currentUser=null, currentRole='student';
+let selectedVerdict='', currentSubId=null;
+let sigPad={hasData:false};
+let codeFileData=null, outputFileData=null;
+let teacherActiveClass=null;
+let confirmOkFn=null;
+let autoRefreshTimer=null;
+
+// ══════════════════════════════════════════════════════
+//  API
+// ══════════════════════════════════════════════════════
+async function apiGet(url){ const r=await fetch(url); return r.json(); }
+async function apiPost(url,data){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  return r.json();
+}
+
+// ══════════════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════════════
+function selectRole(role){
+  currentRole=role;
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`[data-role="${role}"]`).classList.add('active');
+  document.getElementById('studentFields').style.display = role==='student'?'block':'none';
+  document.getElementById('teacherFields').style.display = role==='teacher'?'block':'none';
+  document.getElementById('adminFields').style.display   = role==='admin'  ?'block':'none';
+  const btn = document.getElementById('loginBtn');
+  const hint = document.getElementById('loginHint');
+  if(role==='student'){ btn.textContent='Continue as Student'; btn.className='btn-login'; hint.style.display='block'; }
+  else if(role==='teacher'){ btn.textContent='Continue as Teacher'; btn.className='btn-login teacher'; hint.style.display='none'; }
+  else { btn.textContent='Enter Admin Panel'; btn.className='btn-login admin'; hint.style.display='none'; }
+}
+
+function togglePw(id,btn){
+  const i=document.getElementById(id);
+  i.type=i.type==='password'?'text':'password';
+  btn.textContent=i.type==='password'?'👁':'🙈';
+}
+
+async function doLogin(){
+  const name=document.getElementById('loginName').value.trim();
+  if(!name){ showToast('Please enter your name','error'); return; }
+
+  if(currentRole==='student'){
+    const roll=document.getElementById('loginRoll').value.trim();
+    const cls=document.getElementById('loginClass').value;
+    const pw=document.getElementById('studentPw').value;
+    if(!cls){ showToast('Select your class','error'); return; }
+    if(!roll){ showToast('Enter your roll number','error'); return; }
+    if(!pw){ showToast('Enter class password','error'); return; }
+    if(CLASS_PASSWORDS[cls]!==pw){ showToast('Wrong password for '+cls,'error'); return; }
+    currentUser={name,roll,cls,role:'student'};
+    setTopbar('student',cls);
+    enterApp(); showMainDashboard();
+
+  } else if(currentRole==='teacher'){
+    const tid=document.getElementById('teacherId').value.trim();
+    const pw=document.getElementById('teacherPw').value;
+    if(!tid){ showToast('Enter Teacher ID','error'); return; }
+    if(!TEACHER_ACCOUNTS[tid]){ showToast('Teacher ID not found','error'); return; }
+    if(TEACHER_ACCOUNTS[tid]!==pw){ showToast('Wrong password','error'); return; }
+    currentUser={name,tid,role:'teacher'};
+    setTopbar('teacher',tid);
+    enterApp(); showClassSelector();
+
+  } else {
+    const username=document.getElementById('adminUser').value.trim();
+    const pw=document.getElementById('adminPw').value;
+    if(!username||!pw){ showToast('Enter username and password','error'); return; }
+    const btn=document.getElementById('loginBtn');
+    btn.innerHTML='<span class="spinner"></span>Verifying...'; btn.disabled=true;
+    try{
+      const res=await apiPost('/api/admin/login',{username,password:pw,fullName:name});
+      if(res.ok){ currentUser={name,username,role:'admin'}; setTopbar('admin','Admin'); enterApp(); showAdminPanel(); }
+      else{ showToast(res.error||'Wrong credentials','error'); }
+    }catch(e){ showToast('Cannot connect to server','error'); }
+    finally{ btn.innerHTML='Enter Admin Panel'; btn.disabled=false; }
+  }
+}
+
+function setTopbar(role,label){
+  const b=document.getElementById('topClassBadge');
+  b.className='tb-badge '+role; b.textContent=label;
+  document.getElementById('userPillText').textContent=
+    role==='student' ? currentUser.name+' · '+currentUser.roll
+    : role==='admin' ? currentUser.name+' · Admin'
+    : currentUser.name;
+}
+
+function enterApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appShell').style.display='block';
+}
+
+function logout(){
+  clearInterval(autoRefreshTimer);
+  currentUser=null; teacherActiveClass=null; codeFileData=null; outputFileData=null;
+  document.getElementById('loginScreen').style.display='grid';
+  document.getElementById('appShell').style.display='none';
+  ['classSelector','mainDashboard','adminPanel'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.style.display='none';
+  });
+  ['loginName','loginRoll','studentPw','teacherId','teacherPw','adminUser','adminPw']
+    .forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('loginClass').value='';
+  selectRole('student');
+}
+
+async function refreshData(){
+  if(currentRole==='teacher'&&teacherActiveClass) { await renderTeacher(true); showToast('Refreshed'); }
+  else if(currentRole==='student') { await renderStudent(true); showToast('Refreshed'); }
+  else if(currentRole==='admin')   { await loadAdminStats(); }
+  else { await showClassSelector(); }
+}
+
+// ══════════════════════════════════════════════════════
+//  CLASS SELECTOR
+// ══════════════════════════════════════════════════════
+async function showClassSelector(){
+  teacherActiveClass=null;
+  document.getElementById('topClassBadge').textContent=currentUser.tid||'Teacher';
+  document.getElementById('classSelector').style.display='flex';
+  document.getElementById('mainDashboard').style.display='none';
+  document.getElementById('adminPanel').style.display='none';
+  clearInterval(autoRefreshTimer);
+  let allSubs=[];
+  try{ allSubs=await apiGet('/api/submissions'); }catch(e){}
+  const grid=document.getElementById('classGrid');
+  grid.innerHTML=ALL_CLASSES.map(cls=>{
+    const s=allSubs.filter(x=>x.class===cls);
+    const p=s.filter(x=>x.verdict==='pending').length;
+    return`<div class="class-card" onclick="teacherOpenClass('${cls}')">
+      <div class="cc-year">${CLASS_YEAR[cls]||''} · BCS</div>
+      <div class="cc-name">${cls}</div>
+      <div class="cc-divider"></div>
+      <div class="cc-total" style="color:var(--muted)">${s.length} submission${s.length!==1?'s':''}</div>
+      <div class="cc-pending" style="color:${p?'var(--amber)':'var(--green)'}">
+        ${p?`⏳ ${p} pending`:'✓ All reviewed'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function teacherOpenClass(cls){
+  teacherActiveClass=cls;
+  document.getElementById('topClassBadge').textContent=cls;
+  document.getElementById('classSelector').style.display='none';
+  document.getElementById('mainDashboard').style.display='block';
+  await renderTeacher();
+  clearInterval(autoRefreshTimer);
+  autoRefreshTimer=setInterval(()=>renderTeacher(true),15000);
+}
+
+// ══════════════════════════════════════════════════════
+//  STUDENT VIEW
+// ══════════════════════════════════════════════════════
+async function showMainDashboard(){
+  document.getElementById('classSelector').style.display='none';
+  document.getElementById('mainDashboard').style.display='block';
+  document.getElementById('adminPanel').style.display='none';
+  await renderStudent();
+  clearInterval(autoRefreshTimer);
+  autoRefreshTimer=setInterval(()=>renderStudent(true),20000);
+}
+
+async function renderStudent(silent=false){
+  if(!silent){
+    document.getElementById('mainContent').innerHTML=`<div style="text-align:center;padding:60px;color:var(--muted)">
+      <div class="spinner" style="border-color:rgba(0,0,0,.1);border-top-color:var(--ink);width:20px;height:20px;display:inline-block"></div>
+      <p style="margin-top:10px;font-size:13px">Loading...</p></div>`;
+  }
+  let mySubs=[];
+  try{
+    const all=await apiGet('/api/submissions?class='+encodeURIComponent(currentUser.cls));
+    mySubs=all.filter(s=>s.studentName===currentUser.name&&s.roll===currentUser.roll);
+  }catch(e){ if(!silent) showToast('Cannot connect to server','error'); }
+
+  document.getElementById('mainContent').innerHTML=`
+    <div class="pg-title">Submit Assignment</div>
+    <div class="pg-sub">${currentUser.cls} &nbsp;·&nbsp; ${currentUser.name} &nbsp;·&nbsp; Roll ${currentUser.roll}</div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <span class="step-num">1</span>
+        <span class="section-title">Assignment Details</span>
+      </div>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Experiment / Practical No.</label>
+            <input class="form-input" type="text" id="expNo" placeholder="e.g. Exp 5"></div>
+          <div class="form-group"><label class="form-label">Subject</label>
+            <input class="form-input" type="text" id="subjectName" placeholder="e.g. DBMS Lab"></div>
+          <div class="form-group"><label class="form-label">Language</label>
+            <select class="form-select" id="langSelect">
+              <option>Python</option><option>C</option><option>C++</option>
+              <option>Java</option><option>JavaScript</option>
+              <option>SQL</option><option>HTML/CSS</option><option>Other</option>
+            </select></div>
+          <div class="form-group"><label class="form-label">Date</label>
+            <input class="form-input" type="date" id="submDate" value="${new Date().toISOString().split('T')[0]}"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <span class="step-num">2</span>
+        <span class="section-title">Code File</span>
+      </div>
+      <div class="section-body">
+        <div class="drop-zone" id="codeZone">
+          <input type="file" id="codeFile" accept=".py,.c,.cpp,.java,.js,.html,.sql,.txt,.cs,.php,.rb" onchange="handleCodeFile(this)">
+          <div class="drop-icon">📄</div>
+          <div class="drop-text">Drop your code file here, or click to browse</div>
+          <div class="drop-sub">.py &nbsp; .c &nbsp; .cpp &nbsp; .java &nbsp; .js &nbsp; .sql &nbsp; .html &nbsp; .txt</div>
+        </div>
+        <div id="codeFilePreview"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <span class="step-num">3</span>
+        <span class="section-title">Output &nbsp;<span style="font-weight:400;color:var(--muted)">(optional)</span></span>
+      </div>
+      <div class="section-body">
+        <div class="drop-zone" id="outputZone">
+          <input type="file" id="outputFile" accept=".txt,.png,.jpg,.jpeg,.gif,.csv" onchange="handleOutputFile(this)">
+          <div class="drop-icon">🖼</div>
+          <div class="drop-text">Drop a screenshot or text output</div>
+          <div class="drop-sub">.png &nbsp; .jpg &nbsp; .txt</div>
+        </div>
+        <div id="outputFilePreview"></div>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+    <button class="btn-submit" id="submitBtn" onclick="submitCode()">Submit for Review</button>
+
+    ${mySubs.length?`
+    <div class="divider" style="margin-top:36px"></div>
+    <div class="pg-title" style="font-size:18px;margin-bottom:4px">My Submissions</div>
+    <div class="pg-sub">Your submission history for ${currentUser.cls}</div>
+    ${[...mySubs].reverse().map(renderMySubCard).join('')}`:''}`;
+
+  setupDragDrop();
+}
+
+function renderMySubCard(s){
+  const bc={pending:'badge-pending',Complete:'badge-complete',Incomplete:'badge-incomplete'};
+  const label=s.verdict==='pending'?'Pending':s.verdict;
+  return`<div class="my-sub-card">
+    <div class="msc-icon">${getLangIcon(s.lang)}</div>
+    <div class="msc-body">
+      <div class="msc-title">${s.expNo} — ${s.subject}</div>
+      <div class="msc-meta">${s.lang} &nbsp;·&nbsp; ${s.date}</div>
+      ${s.verdict!=='pending'?`<div class="msc-result">
+        <span class="badge ${bc[s.verdict]||'badge-pending'}">${label}</span>
+        ${s.remark?`<div style="color:var(--muted);margin-top:7px;font-size:13px">"${s.remark}"</div>`:''}
+        ${s.reviewedBy?`<div style="color:var(--faint);font-size:11px;margin-top:4px">Reviewed by ${s.reviewedBy}</div>`:''}
+        ${s.signature?`<img src="${s.signature}" class="sig-img">`:''}
+      </div>`:''}
+    </div>
+    <span class="badge ${bc[s.verdict]||'badge-pending'}">${label}</span>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  TEACHER VIEW
+// ══════════════════════════════════════════════════════
+async function renderTeacher(silent=false){
+  const cls=teacherActiveClass;
+  let allSubs=[];
+  try{ allSubs=await apiGet('/api/submissions?class='+encodeURIComponent(cls)); }
+  catch(e){ if(!silent) showToast('Cannot connect to server','error'); }
+
+  const pending=allSubs.filter(s=>s.verdict==='pending').length;
+  const complete=allSubs.filter(s=>s.verdict==='Complete').length;
+  const incomplete=allSubs.filter(s=>s.verdict==='Incomplete').length;
+
+  document.getElementById('mainContent').innerHTML=`
+    <button class="btn-back" onclick="showClassSelector()">← All classes</button>
+    <div class="pg-title">${cls}</div>
+    <div class="pg-sub">Logged in as ${currentUser.name} &nbsp;·&nbsp; Auto-refreshes every 15 sec</div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">${allSubs.length}</div><div class="stat-label">Total</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--amber)">${pending}</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green)">${complete}</div><div class="stat-label">Complete</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--red)">${incomplete}</div><div class="stat-label">Incomplete</div></div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterSubs(event,'all')">All</button>
+      <button class="filter-btn" onclick="filterSubs(event,'pending')">Pending</button>
+      <button class="filter-btn" onclick="filterSubs(event,'Complete')">Complete</button>
+      <button class="filter-btn" onclick="filterSubs(event,'Incomplete')">Incomplete</button>
+      <input class="search-input" id="searchInput" placeholder="Search by name, roll, or subject..." oninput="searchSubs(this.value)">
+    </div>
+
+    <div id="subList" data-all='${JSON.stringify(allSubs).replace(/'/g,"&#39;")}'>${renderSubList(allSubs)}</div>`;
+}
+
+function renderSubList(list){
+  if(!list.length) return`<div class="empty-state"><div class="ei">📭</div><h3>No submissions yet</h3><p>Students will appear here once they submit.</p></div>`;
+  return[...list].reverse().map(renderSubCard).join('');
+}
+
+function renderSubCard(s){
+  const bc={pending:'badge-pending',Complete:'badge-complete',Incomplete:'badge-incomplete'};
+  const label=s.verdict==='pending'?'Pending':s.verdict;
+  const ini=s.studentName.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const rev=s.verdict!=='pending';
+  return`<div class="submission-card">
+    <div class="sub-avatar">${ini}</div>
+    <div>
+      <div class="sub-name">${s.studentName} <span style="color:var(--muted);font-weight:400">${s.roll?'· '+s.roll:''}</span></div>
+      <div class="sub-meta">${s.expNo} — ${s.subject} &nbsp;·&nbsp; ${s.date}</div>
+      <div class="sub-tags">
+        <span class="tag">${s.lang}</span>
+        ${s.codeFile?'<span class="tag">code ✓</span>':''}
+        ${s.outputFile?'<span class="tag">output ✓</span>':''}
+        ${s.reviewedBy?`<span class="tag">✍ ${s.reviewedBy}</span>`:''}
+      </div>
+    </div>
+    <span class="badge ${bc[s.verdict]||'badge-pending'}">${label}</span>
+    ${rev?`<button class="btn-view" onclick="openModal('${s.id}',true)">View</button>`
+        :`<button class="btn-review" onclick="openModal('${s.id}',false)">Review</button>`}
+  </div>`;
+}
+
+function filterSubs(e,verdict){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  const all=JSON.parse(document.getElementById('subList').dataset.all||'[]');
+  document.getElementById('subList').innerHTML=renderSubList(verdict==='all'?all:all.filter(s=>s.verdict===verdict));
+}
+function searchSubs(q){
+  const l=q.toLowerCase();
+  const all=JSON.parse(document.getElementById('subList').dataset.all||'[]');
+  document.getElementById('subList').innerHTML=renderSubList(all.filter(s=>
+    s.studentName.toLowerCase().includes(l)||(s.roll||'').toLowerCase().includes(l)||
+    s.subject.toLowerCase().includes(l)||s.expNo.toLowerCase().includes(l)
+  ));
+}
+
+// ══════════════════════════════════════════════════════
+//  ADMIN
+// ══════════════════════════════════════════════════════
+function showAdminPanel(){
+  document.getElementById('classSelector').style.display='none';
+  document.getElementById('mainDashboard').style.display='none';
+  document.getElementById('adminPanel').style.display='block';
+  loadAdminStats(); loadBackupList();
+}
+
+async function loadAdminStats(){
+  try{
+    const stats=await apiGet('/api/admin/stats');
+    document.getElementById('adminStatsGrid').innerHTML=ALL_CLASSES.map(cls=>{
+      const d=stats.byClass[cls]||{total:0,pending:0,complete:0,incomplete:0};
+      return`<div class="ast">
+        <div class="ast-name">${cls}</div>
+        <div class="ast-row">
+          <span class="ast-t">${d.total} total</span>
+          <span class="ast-p">${d.pending} pending</span>
+          <span class="ast-c">${d.complete} done</span>
+          <span class="ast-f">${d.incomplete} fail</span>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){ showToast('Could not load stats','error'); }
+}
+
+async function loadBackupList(){
+  try{
+    const res=await apiGet('/api/admin/backups');
+    const list=document.getElementById('backupList');
+    if(!res.backups||!res.backups.length){ list.innerHTML='<div style="color:var(--faint);font-size:12px;margin-top:10px">No backups yet.</div>'; return; }
+    list.innerHTML='<div style="font-size:11px;font-weight:600;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.6px">Previous Backups</div>'+
+      res.backups.slice(0,5).map(f=>`<div class="backup-item">
+        <span>💾</span><span class="bi-name">${f}</span>
+        <button class="btn-dl" onclick="downloadBackup('${f}')">Download</button>
+      </div>`).join('');
+  }catch(e){}
+}
+
+async function doBackup(){
+  const label=document.getElementById('backupLabel').value.trim()||'backup';
+  const btn=event.target; btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Creating...';
+  try{
+    const res=await apiPost('/api/admin/backup',{label});
+    if(res.ok){ showToast('Backup ready — downloading','ok'); downloadBackup(res.filename); await loadBackupList(); }
+    else showToast(res.error||'Backup failed','error');
+  }catch(e){ showToast('Server error','error'); }
+  finally{ btn.disabled=false; btn.innerHTML='Download Backup'; }
+}
+
+function downloadBackup(filename){
+  const a=document.createElement('a'); a.href='/api/admin/download-backup/'+filename;
+  a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function confirmClearClass(){
+  const cls=document.getElementById('clearClassSelect').value;
+  if(!cls){ showToast('Select a class first','error'); return; }
+  showConfirm(`Clear ${cls}?`,
+    `All submissions for <strong>${cls}</strong> will be deleted. An automatic backup will be created first.`,
+    '#d97706', async()=>{
+      closeConfirm();
+      const btn=document.querySelector('.btn-amber'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Clearing...';
+      try{
+        const res=await apiPost('/api/admin/clear-class',{class:cls});
+        if(res.ok){ showToast(`${cls} cleared — ${res.deleted} submissions deleted`,'ok'); await loadAdminStats(); await loadBackupList(); document.getElementById('clearClassSelect').value=''; }
+        else showToast(res.error||'Error','error');
+      }catch(e){ showToast('Server error','error'); }
+      finally{ btn.disabled=false; btn.innerHTML='Clear Selected Class'; }
+    });
+}
+
+function confirmClearAll(){
+  showConfirm('Clear All Data?',
+    'All submissions across all classes will be permanently deleted. An automatic backup will be created before deletion.',
+    'var(--red)', async()=>{
+      closeConfirm();
+      const btn=document.querySelector('.btn-red'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Clearing...';
+      try{
+        const res=await apiPost('/api/admin/clear-all',{});
+        if(res.ok){ showToast('All data cleared — new semester ready','ok'); await loadAdminStats(); await loadBackupList(); }
+        else showToast(res.error||'Error','error');
+      }catch(e){ showToast('Server error','error'); }
+      finally{ btn.disabled=false; btn.innerHTML='Clear All Data'; }
+    });
+}
+
+function showConfirm(title,msg,btnColor,fn){
+  document.getElementById('confirmTitle').textContent=title;
+  document.getElementById('confirmMsg').innerHTML=msg;
+  const btn=document.getElementById('confirmOkBtn');
+  btn.style.background=btnColor; btn.textContent='Confirm';
+  confirmOkFn=fn;
+  document.getElementById('confirmModal').classList.add('open');
+}
+function closeConfirm(){ document.getElementById('confirmModal').classList.remove('open'); confirmOkFn=null; }
+
+// ══════════════════════════════════════════════════════
+//  FILE HANDLING
+// ══════════════════════════════════════════════════════
+function handleCodeFile(input){
+  const file=input.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=e=>{ codeFileData={name:file.name,size:file.size,content:e.target.result,type:'text'};
+    document.getElementById('codeFilePreview').innerHTML=filePreviewHTML(file,'code'); };
+  r.readAsText(file);
+}
+function handleOutputFile(input){
+  const file=input.files[0]; if(!file) return;
+  if(file.type.startsWith('image/')){
+    const r=new FileReader();
+    r.onload=e=>{ outputFileData={name:file.name,size:file.size,content:e.target.result,type:'image'};
+      document.getElementById('outputFilePreview').innerHTML=filePreviewHTML(file,'output'); };
+    r.readAsDataURL(file);
+  } else {
+    const r=new FileReader();
+    r.onload=e=>{ outputFileData={name:file.name,size:file.size,content:e.target.result,type:'text'};
+      document.getElementById('outputFilePreview').innerHTML=filePreviewHTML(file,'output'); };
+    r.readAsText(file);
+  }
+}
+function filePreviewHTML(file,type){
+  return`<div class="file-preview">
+    <span>📎</span>
+    <span class="file-name">${file.name}</span>
+    <span class="file-size">${(file.size/1024).toFixed(1)} KB</span>
+    <button class="file-remove" onclick="removeFile('${type}')">✕</button>
+  </div>`;
+}
+function removeFile(type){
+  if(type==='code'){ codeFileData=null; document.getElementById('codeFilePreview').innerHTML=''; }
+  else{ outputFileData=null; document.getElementById('outputFilePreview').innerHTML=''; }
+}
+function setupDragDrop(){
+  ['codeZone','outputZone'].forEach(id=>{
+    const zone=document.getElementById(id); if(!zone) return;
+    zone.addEventListener('dragover',e=>{ e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+    zone.addEventListener('drop',e=>{
+      e.preventDefault(); zone.classList.remove('drag-over');
+      const files=e.dataTransfer.files; if(!files.length) return;
+      const fn=id==='codeZone'?handleCodeFile:handleOutputFile;
+      const inp=document.getElementById(id==='codeZone'?'codeFile':'outputFile');
+      Object.defineProperty(inp,'files',{value:files,configurable:true}); fn(inp);
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  SUBMIT
+// ══════════════════════════════════════════════════════
+async function submitCode(){
+  const expNo=document.getElementById('expNo').value.trim();
+  const subject=document.getElementById('subjectName').value.trim();
+  if(!expNo||!subject){ showToast('Fill in experiment number and subject','error'); return; }
+  if(!codeFileData){ showToast('Please upload your code file','error'); return; }
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Submitting...';
+  const pw=document.getElementById('progressWrap'),pb=document.getElementById('progressBar');
+  pw.style.display='block'; pb.style.width='30%';
+  try{
+    pb.style.width='70%';
+    const res=await apiPost('/api/submit',{
+      id:Date.now().toString(),studentName:currentUser.name,roll:currentUser.roll,
+      class:currentUser.cls,expNo,subject,
+      lang:document.getElementById('langSelect').value,
+      date:document.getElementById('submDate').value,
+      codeFile:codeFileData,outputFile:outputFileData
+    });
+    pb.style.width='100%';
+    if(res.ok){ codeFileData=null; outputFileData=null; showToast('Submitted successfully','ok'); setTimeout(()=>renderStudent(),500); }
+    else showToast('Submit failed: '+(res.error||'unknown'),'error');
+  }catch(e){ showToast('Cannot connect to server','error'); }
+  finally{ btn.disabled=false; btn.innerHTML='Submit for Review'; setTimeout(()=>{ pw.style.display='none'; pb.style.width='0%'; },800); }
+}
+
+// ══════════════════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════════════════
+async function openModal(subId,viewOnly){
+  currentSubId=subId;
+  document.getElementById('modalLoading').style.display='block';
+  document.getElementById('modalContent').style.display='none';
+  document.getElementById('reviewModal').classList.add('open');
+  let sub;
+  try{ sub=await apiGet('/api/submission/'+subId); }
+  catch(e){ showToast('Could not load submission','error'); closeModal(); return; }
+
+  document.getElementById('modalTitle').textContent=sub.studentName+' — '+sub.expNo;
+  document.getElementById('modalMeta').textContent=sub.subject+' · '+sub.lang+' · '+sub.class+' · '+sub.date;
+
+  const tabs=document.getElementById('fileTabs'); tabs.innerHTML='';
+  const cv=document.getElementById('codeViewer');
+  const ov=document.getElementById('outputViewer');
+  const iv=document.getElementById('imgOutputViewer');
+
+  if(sub.codeFile){
+    cv.style.display='block';
+    document.getElementById('codeFilename').textContent=sub.codeFile.name;
+    let txt=sub.codeFile.content||'';
+    if(!txt&&sub.codeFile.diskPath){ try{ txt=await(await fetch('/'+sub.codeFile.diskPath)).text(); }catch(e){ txt='// Could not load file'; } }
+    document.getElementById('codeContent').textContent=txt;
+    const t=document.createElement('button'); t.className='file-tab active'; t.textContent='Code';
+    t.onclick=()=>{ cv.style.display='block'; ov.style.display='none'; iv.style.display='none'; setActiveTab(t); };
+    tabs.appendChild(t);
+  } else cv.style.display='none';
+
+  if(sub.outputFile){
+    const isImg=sub.outputFile.type==='image';
+    if(isImg){
+      ov.style.display='none'; iv.style.display='block';
+      let src=sub.outputFile.content||'';
+      if(!src&&sub.outputFile.diskPath) src='/'+sub.outputFile.diskPath;
+      document.getElementById('imgOutput').src=src;
+    } else {
+      iv.style.display='none'; ov.style.display='block';
+      document.getElementById('outputFilename').textContent=sub.outputFile.name;
+      let txt=sub.outputFile.content||'';
+      if(!txt&&sub.outputFile.diskPath){ try{ txt=await(await fetch('/'+sub.outputFile.diskPath)).text(); }catch(e){ txt=''; } }
+      document.getElementById('outputContent').textContent=txt;
+    }
+    const t=document.createElement('button'); t.className='file-tab'; t.textContent=isImg?'Output (Image)':'Output';
+    t.onclick=()=>{ cv.style.display='none'; isImg?(iv.style.display='block',ov.style.display='none'):(ov.style.display='block',iv.style.display='none'); setActiveTab(t); };
+    tabs.appendChild(t);
+  } else { ov.style.display='none'; iv.style.display='none'; }
+
+  if(viewOnly){
+    document.getElementById('teacherReviewSection').style.display='none';
+    document.getElementById('viewOnlySection').style.display='block';
+    const bc={Complete:'badge-complete',Incomplete:'badge-incomplete'};
+    document.getElementById('viewOnlyContent').innerHTML=`
+      <div style="margin-bottom:10px"><span class="badge ${bc[sub.verdict]||'badge-pending'}">${sub.verdict}</span></div>
+      ${sub.remark?`<p style="color:var(--muted);margin-bottom:8px;font-size:13px">"${sub.remark}"</p>`:''}
+      ${sub.reviewedBy?`<p style="color:var(--faint);font-size:12px;margin-bottom:8px">Reviewed by ${sub.reviewedBy}</p>`:''}
+      ${sub.signature?`<div class="review-label" style="margin-top:12px">Signature</div><img src="${sub.signature}" class="sig-img">`:''}`;
+  } else {
+    document.getElementById('teacherReviewSection').style.display='block';
+    document.getElementById('viewOnlySection').style.display='none';
+    selectedVerdict='';
+    document.getElementById('btnComplete').className='verdict-btn';
+    document.getElementById('btnIncomplete').className='verdict-btn';
+    document.getElementById('remarkInput').value='';
+    initSigPad();
+  }
+
+  document.getElementById('modalLoading').style.display='none';
+  document.getElementById('modalContent').style.display='block';
+}
+
+function setActiveTab(btn){
+  document.querySelectorAll('.file-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+function closeModal(){ document.getElementById('reviewModal').classList.remove('open'); currentSubId=null; }
+
+function selectVerdict(v){
+  selectedVerdict=v;
+  document.getElementById('btnComplete').className  ='verdict-btn'+(v==='Complete'  ?' sel-complete':'');
+  document.getElementById('btnIncomplete').className='verdict-btn'+(v==='Incomplete'?' sel-incomplete':'');
+}
+
+async function submitReview(){
+  if(!selectedVerdict){ showToast('Select Complete or Incomplete','error'); return; }
+  if(!sigPad.hasData) { showToast('Please add your signature','error'); return; }
+  const btn=document.getElementById('submitReviewBtn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Saving...';
+  try{
+    const res=await apiPost('/api/review',{
+      id:currentSubId,verdict:selectedVerdict,
+      remark:document.getElementById('remarkInput').value.trim(),
+      signature:document.getElementById('sigCanvas').toDataURL('image/png'),
+      reviewedBy:currentUser.name
+    });
+    if(res.ok){ closeModal(); showToast('Review submitted','ok'); await renderTeacher(); }
+    else showToast(res.error||'Error','error');
+  }catch(e){ showToast('Server error','error'); }
+  finally{ btn.disabled=false; btn.innerHTML='Submit Review'; }
+}
+
+// ══════════════════════════════════════════════════════
+//  SIGNATURE PAD
+// ══════════════════════════════════════════════════════
+function initSigPad(){
+  sigPad.hasData=false;
+  const c=document.getElementById('sigCanvas');
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth||760; c.height=110;
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#1a1916'; ctx.lineWidth=2; ctx.lineCap='round'; ctx.lineJoin='round';
+  document.getElementById('sigPlaceholder').style.display='flex';
+  let drawing=false,lx=0,ly=0;
+  function gp(e){ const r=c.getBoundingClientRect(); return e.touches?{x:e.touches[0].clientX-r.left,y:e.touches[0].clientY-r.top}:{x:e.clientX-r.left,y:e.clientY-r.top}; }
+  function start(e){ e.preventDefault(); drawing=true; const p=gp(e); lx=p.x; ly=p.y; document.getElementById('sigPlaceholder').style.display='none'; }
+  function draw(e){ e.preventDefault(); if(!drawing) return; const p=gp(e); ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(p.x,p.y); ctx.stroke(); lx=p.x; ly=p.y; sigPad.hasData=true; }
+  function stop(){ drawing=false; }
+  ['mousedown','mousemove','mouseup','touchstart','touchmove','touchend'].forEach(ev=>c.removeEventListener(ev,c['_h_'+ev]));
+  const evFns={mousedown:start,mousemove:draw,mouseup:stop,touchstart:start,touchmove:draw,touchend:stop};
+  Object.entries(evFns).forEach(([ev,fn])=>{ c['_h_'+ev]=fn; c.addEventListener(ev,fn,ev.startsWith('touch')?{passive:false}:undefined); });
+}
+function clearSig(){
+  const c=document.getElementById('sigCanvas'); c.getContext('2d').clearRect(0,0,c.width,c.height);
+  sigPad.hasData=false; document.getElementById('sigPlaceholder').style.display='flex';
+}
+
+// ══════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════
+function getLangIcon(lang){ return{Python:'🐍',C:'⚙️','C++':'⚙️',Java:'☕',JavaScript:'🌐',SQL:'🗄️','HTML/CSS':'🌐'}[lang]||'💻'; }
+
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast'+(type?' '+type:'')+' show';
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+document.getElementById('reviewModal').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+document.getElementById('confirmModal').addEventListener('click',function(e){ if(e.target===this) closeConfirm(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); closeConfirm(); } });
+</script>
+</body>
+</html>
